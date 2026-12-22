@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAN'S - Find Anything, Anywhere In Ghana</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f5f5f5}
+.top{background:#111;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.top b{color:#facc15;font-size:22px}.top small{display:block;color:#ddd;font-size:12px}
+.add{background:#16a34a;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:bold}
+.search{padding:12px}.search input{width:100%;padding:14px;border-radius:25px;border:1px solid #ccc;font-size:16px}
+.card{background:#fff;margin:10px 12px;padding:16px;border-radius:12px;box-shadow:0 1px 4px #0002}
+.card h3{margin:0 0 4px}.card p{margin:4px 0;color:#555;font-size:14px}
+.tag{background:#fef3c7;padding:4px 10px;border-radius:12px;font-size:12px;display:inline-block;margin:3px 2px}
+.row{display:flex;gap:8px;margin-top:10px}.row a{flex:1;text-align:center;padding:12px;border-radius:8px;color:#fff;text-decoration:none;font-weight:bold}
+.call{background:#16a34a}.wa{background:#22c55e}
+.sec{background:#065f46;color:#fff;padding:12px;margin:18px 12px 0;border-radius:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.code{background:#fff;padding:14px;border-radius:10px;text-align:center;text-decoration:none;color:#111}
+.code b{display:block;font-size:18px;color:#065f46}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:9}
+.box{background:#fff;margin:15% 16px;padding:18px;border-radius:14px}
+.box button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;font-weight:bold}
+.g{background:#16a34a;color:#fff}.grey{background:#eee}
+.box input,.box textarea{width:100%;padding:12px;margin:6px 0 10px;border:1px solid #ccc;border-radius:8px}
+iframe{width:100%;height:280px;border:0;border-radius:10px}
+.mapwrap{padding:12px}
+</style></head><body>
+<div class="top"><div><b>KAN'S</b><small>Find Anything, Anywhere In Ghana</small></div><button class="add" onclick="show('where')">+ Add Shop</button></div>
+<div class="search"><input id="q" onkeyup="render()" placeholder="Search... Beans, Fish, Chicken, Sausage"></div>
+<div id="list"></div>
+
+<div class="sec">📱 Useful Codes — Tap to Dial</div>
+<div class="grid">
+<a class="code" href="tel:*170%23"><b>*170#</b>MTN MoMo</a>
+<a class="code" href="tel:*110%23"><b>*110#</b>Telecel Cash</a>
+<a class="code" href="tel:*226%23"><b>*226#</b>ECG Prepaid</a>
+<a class="code" href="tel:*141%23"><b>*141#</b>Ghana Water</a>
+<a class="code" href="tel:*713%23"><b>*713#</b>AT Money</a>
+<a class="code" href="tel:*920%23"><b>*920#</b>DVLA</a>
+</div>
+
+<div class="sec">🗺️ Map — Find Shop Near You</div>
+<div class="mapwrap"><iframe src="https://maps.google.com/maps?q=Accra,%20Ghana&t=&z=12&ie=UTF8&iwloc=&output=embed"></iframe>
+<p style="text-align:center"><a href="https://www.google.com/maps/search/?api=1&query=shops+near+me+Accra" style="background:#16a34a;color:#fff;padding:12px 20px;border-radius:20px;text-decoration:none;font-weight:bold;display:inline-block;margin-top:10px">Open Full Map</a></p></div>
+
+<div class="modal" id="where"><div class="box"><h3>Where is your shop?</h3><button class="g" onclick="openAdd()">Ghana · GH¢30</button><button class="g" onclick="openAdd()">Outside Ghana · GH¢50</button><button class="grey" onclick="hide('where')">Cancel</button></div></div>
+
+<div class="modal" id="add"><div class="box"><h3>Add Your Shop</h3>
+<input id="n" placeholder="Shop Name e.g. Ama Beans"><input id="l" placeholder="Location e.g. Abofour Market"><input id="p" placeholder="Product e.g. Fresh Raw Beans"><input id="pr" placeholder="Price e.g. Bowl: GH 30"><input id="ph" placeholder="Phone / WhatsApp e.g. 0240000000"><textarea id="d" placeholder="Small description"></textarea>
+<button class="g" onclick="pay()">Continue to Payment</button><button class="grey" onclick="hide('add')">Back</button></div></div>
+
+<div class="modal" id="paym"><div class="box"><h3>Payment</h3><p>Shop go live after payment confirmation.<br>MTN MoMo: *170# — Send GH¢30 to KAN'S</p><button class="g" onclick="saveShop()">I Have Paid — Publish Shop</button><button class="grey" onclick="hide('paym')">Cancel</button></div></div>
+
+<script>
+let shops=[
+{name:"Abigail Kanbigs - Beans",loc:"Abofour Market | Fresh Raw Beans",price:"Bowl: GH 30 | Wholesale & Retail",tags:["Beans"],phone:"0257315304"},
+{name:"Dada Kofi - Nyame Nsa Wo Mu Cold Store",loc:"Offinso Abofour, Near Nasona Filling Station | Fresh Salmon Fish, PS Fish, Chicken, Sausages",price:"Price: Ranges - Call for price",tags:["Fish","Chicken Wings","Drumsticks","Sausages","Gizzards","Meats"],phone:"0554578747"}
+];
+function render(){let q=document.getElementById('q').value.toLowerCase();let h='';
+shops.filter(s=>(s.name+s.loc+s.tags.join(' ')).toLowerCase().includes(q)).forEach(s=>{
+let wa='https://wa.me/233'+s.phone.replace(/^0/,'');
+h+=`<div class="card"><h3>${s.name}</h3><p>${s.loc}<br>${s.price}</p>${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}<p><b>${s.phone}</b></p><div class="row"><a class="call" href="tel:${s.phone}">CALL</a><a class="wa" href="${wa}">WHATSAPP</a></div></div>`});
+document.getElementById('list').innerHTML=h||'<p style="text-align:center;padding:20px">No shop found</p>'}
+function show(id){document.getElementById(id).style.display='block'}
+function hide(id){document.getElementById(id).style.display='none'}
+function openAdd(){hide('where');show('add')}
+function pay(){if(!n.value||!ph.value){alert('Please fill Shop Name and Phone');return}hide('add');show('paym')}
+function saveShop(){shops.unshift({name:n.value,loc:l.value,price:pr.value,tags:[p.value],phone:ph.value});hide('paym');render();alert('Your shop is live!')}
+render();
+</script></body></html>
