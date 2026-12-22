@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAN'S - Find Everything in Ghana and Around the World</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f6f6f6;color:#111}
+header{background:#0b3c23;color:#fff;padding:20px}
+header h1{margin:0;font-size:32px}
+header p{margin:6px 0 0;color:#c8ffd6}
+.wrap{padding:16px;max-width:900px;margin:0 auto}
+.search{width:100%;padding:14px;border-radius:12px;border:1px solid #ccc;font-size:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.card{background:#fff;border-radius:16px;padding:18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;border:0;width:100%}
+.card b{font-size:17px;display:block;margin-top:8px}
+.card span{font-size:13px;color:#555}
+.icon{font-size:28px}
+.green{background:#0b3c23;color:#fff}
+.yellow{background:#ffc300}
+section{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+h2{margin-top:0}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;font-size:15px}
+button.btn{background:#0b3c23;color:#fff;border:0;padding:13px 18px;border-radius:24px;font-size:15px;cursor:pointer;margin:4px}
+button.light{background:#e9e9e9;color:#111}
+.codeRow{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee}
+.codeRow b{color:#0b3c23;font-size:18px}
+.dial{background:#0b3c23;color:#fff;border:0;padding:10px 16px;border-radius:20px}
+#map{height:380px;border-radius:12px;margin-top:10px}
+.shop{padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tab{padding:8px 14px;border-radius:20px;border:0;background:#e9e9e9;cursor:pointer}
+.tab.active{background:#ffc300;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>KAN'S</h1>
+<p>Find everything, everywhere in Ghana and around the world</p>
+</header>
+<div class="wrap">
+<input class="search" id="shopSearch" placeholder="Search shop, food, pharmacy, cars, MoMo agent in Ghana and around the world..." oninput="renderShops()">
+<div class="grid">
+<button class="card" onclick="show('shops')"><div class="icon">🛍️</div><b>Find Shop</b><span>Shops in Ghana and around the world</span></button>
+<button class="card" onclick="show('addshop')"><div class="icon">➕</div><b>Add Your Shop</b><span>For shop owners everywhere</span></button>
+<button class="card" onclick="show('codes')"><div class="icon">📞</div><b>All Codes</b><span>MTN, Telecel, ECG</span></button>
+<button class="card" onclick="show('transport')"><div class="icon">🚌</div><b>Transport</b><span>Track your journey</span></button>
+<button class="card" onclick="show('everyday')"><div class="icon">⚡</div><b>Everyday</b><span>Light, data, water</span></button>
+<button class="card" onclick="show('everyday')"><div class="icon">📍</div><b>Near Me</b><span>MoMo, pharmacy, gas</span></button>
+</div>
+<section id="shops">
+<h2>Find Shop in Ghana and Around the World</h2>
+<div id="shopList"></div>
+</section>
+<section id="addshop" style="display:none">
+<h2>Add Your Shop</h2>
+<p>Fill this form and your shop will show in Find Shop on this phone. Shops from Ghana and around the world are welcome.</p>
+<input id="sName" placeholder="Shop name">
+<input id="sCat" placeholder="Category: Food, Pharmacy, Boutique, MoMo Agent, Car Exporter">
+<input id="sLoc" placeholder="Location: Accra, Kumasi, Lagos, China, USA, UK">
+<input id="sPhone" placeholder="Phone / WhatsApp number">
+<button class="btn" onclick="addShop()">Add Shop</button>
+<p id="addMsg"></p>
+</section>
+<section id="codes" style="display:none">
+<h2>All Codes - Ghana</h2>
+<p>Tap DIAL to open the code. Follow the words on your phone screen.</p>
+<div class="tabs" id="codeTabs"></div>
+<div id="codeList"></div>
+</section>
+<section id="transport" style="display:none">
+<h2>Transport - Track Your Journey</h2>
+<p>Choose where you are going in Ghana. KAN'S will show where you are now, km left and hours left.</p>
+<button class="btn" onclick="goTo(5.6037,-0.1870,'Accra')">Accra</button>
+<button class="btn" onclick="goTo(6.6885,-1.6244,'Kumasi')">Kumasi</button>
+<button class="btn" onclick="goTo(4.8845,-1.7554,'Takoradi')">Takoradi</button>
+<button class="btn light" onclick="goTo(6.0395,-1.2058,'Cape Coast')">Cape Coast</button>
+<button class="btn light" onclick="goTo(9.4075,-0.8513,'Tamale')">Tamale</button>
+<p id="tInfo"><b>Press a destination, then allow location.</b></p>
+<div id="map"></div>
+<p style="font-size:13px;color:#555">Free map by OpenStreetMap. Works when you allow location and you have data.</p>
+</section>
+<section id="everyday" style="display:none">
+<h2>Everyday Essentials</h2>
+<button class="btn" onclick="dialCode('*714*22#')">Buy ECG Prepaid</button>
+<button class="btn" onclick="dialCode('*226#')">ECG Official</button>
+<button class="btn" onclick="dialCode('*170#')">MTN MoMo</button>
+<button class="btn" onclick="dialCode('*138#')">MTN Data</button>
+<button class="btn" onclick="dialCode('*110#')">Telecel / AT Money</button>
+<button class="btn" onclick="dialCode('*1010#')">Ghana Water</button>
+<p>Need help near you? Use Find Shop and search MoMo Agent, Pharmacy, Pure Water or Gas in Ghana and around the world.</p>
+</section>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+function show(id){
+  ['shops','addshop','codes','transport','everyday'].forEach(x=>{
+    document.getElementById(x).style.display = x===id ? 'block' : 'none';
+  });
+  window.scrollTo(0,0);
+  if(id==='transport'){ setTimeout(()=>{ if(window.map) map.invalidateSize(); initMap(); },200); }
+  if(id==='codes'){ renderCodes(); }
+}
+let shops = JSON.parse(localStorage.getItem('kansShops')||'[]');
+if(shops.length===0){
+  shops=[
+    {name:"Mama Abena Kitchen",cat:"Food",loc:"Spintex, Accra, Ghana",phone:"0240000000"},
+    {name:"City Pharmacy",cat:"Pharmacy",loc:"Osu, Accra, Ghana",phone:"0240000001"},
+    {name:"Kumasi Boutique",cat:"Boutique",loc:"Adum, Kumasi, Ghana",phone:"0240000002"},
+    {name:"MoMo Agent - Kwame",cat:"MoMo Agent",loc:"Kaneshie, Accra, Ghana",phone:"0240000003"}
+  ];
+}
+function renderShops(){
+  let q=document.getElementById('shopSearch').value.toLowerCase();
+  let list=shops.filter(s=>(s.name+s.cat+s.loc).toLowerCase().includes(q));
+  document.getElementById('shopList').innerHTML = list.map(s=>
+    `<div class="shop"><b>${s.name}</b><br>${s.cat} - ${s.loc}<br><a href="tel:${s.phone}">${s.phone}</a> <a href="https://wa.me/233${s.phone.replace(/^0/,'')}">WhatsApp</a></div>`
+  ).join('') || '<p>No shop found. Add yours.</p>';
+}
+function addShop(){
+  let name=document.getElementById('sName').value.trim();
+  let cat=document.getElementById('sCat').value.trim();
+  let loc=document.getElementById('sLoc').value.trim();
+  let phone=document.getElementById('sPhone').value.trim();
+  if(!name||!phone){ alert('Please enter shop name and phone'); return; }
+  shops.unshift({name,cat:cat||'Shop',loc:loc||'Ghana',phone});
+  localStorage.setItem('kansShops',JSON.stringify(shops));
+  document.getElementById('addMsg').innerText='Shop added. Thank you.';
+  renderShops(); show('shops');
+}
+renderShops();
+const allCodes=[
+ {cat:'MTN',code:'*170#',title:'MTN Mobile Money'},
+ {cat:'MTN',code:'*138#',title:'Buy data and check data balance'},
+ {cat:'MTN',code:'*124#',title:'Check airtime balance'},
+ {cat:'MTN',code:'*156#',title:'Check your own MTN number'},
+ {cat:'MTN',code:'*567#',title:'MTN Pulse youth bundles'},
+ {cat:'MTN',code:'*506#',title:'Borrow airtime or data'},
+ {cat:'MTN',code:'*198#',title:'Share airtime Me2U'},
+ {cat:'Telecel',code:'*110#',title:'Telecel Cash'},
+ {cat:'Telecel',code:'*700#',title:'Buy data'},
+ {cat:'Telecel',code:'*126#',title:'Check data balance'},
+ {cat:'Telecel',code:'*127#',title:'Check your own number'},
+ {cat:'Telecel',code:'*505#',title:'Borrow credit SOS'},
+ {cat:'AT',code:'*110#',title:'AT Money'},
+ {cat:'AT',code:'*111#',title:'Buy data Big Time'},
+ {cat:'AT',code:'*504#',title:'Check data balance'},
+ {cat:'AT',code:'*703#',title:'Check your own number'},
+ {cat:'ECG',code:'*714*22#',title:'Buy ECG prepaid, water, TV'},
+ {cat:'ECG',code:'*226#',title:'ECG official prepaid and postpaid'},
+ {cat:'
